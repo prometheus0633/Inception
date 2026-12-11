@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otmane Bouchou — Systems Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --bg-sec: #0a0a10;
+            --fg: #e0e0e0;
+            --fg-dim: #6b6b7b;
+            --accent: #00f0c8;
+            --accent-dim: #00f0c833;
+            --accent-glow: #00f0c822;
+            --danger: #ff3860;
+            --warn: #f0e800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-dim);
+            border-radius: 3px;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        #loader.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: #1a1a2e;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            animation: loadSlide 1.5s ease forwards;
+        }
+        @keyframes loadSlide {
+            to { left: 100%; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+        .nav-links a {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 1px;
+            position: relative;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover {
+            opacity: 1;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero */
+        #hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #gameCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            pointer-events: none;
+        }
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 24px;
+            opacity: 0;
+            animation: fadeUp 0.8s 1.8s forwards;
+        }
+        .glitch-title {
+            font-size: clamp(48px, 10vw, 120px);
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 1;
+            position: relative;
+            color: #fff;
+        }
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-title::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--danger);
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-1 3s infinite linear alternate-reverse;
+        }
+        .glitch-title::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--accent);
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim-2 2.5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(20px, 9999px, 15px, 0); }
+            20% { clip: rect(60px, 9999px, 70px, 0); }
+            40% { clip: rect(20px, 9999px, 50px, 0); }
+            60% { clip: rect(10px, 9999px, 80px, 0); }
+            80% { clip: rect(50px, 9999px, 20px, 0); }
+            100% { clip: rect(30px, 9999px, 90px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            20% { clip: rect(10px, 9999px, 40px, 0); }
+            40% { clip: rect(90px, 9999px, 30px, 0); }
+            60% { clip: rect(40px, 9999px, 60px, 0); }
+            80% { clip: rect(20px, 9999px, 90px, 0); }
+            100% { clip: rect(70px, 9999px, 10px, 0); }
+        }
+        .hero-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--fg-dim);
+            margin-top: 24px;
+            opacity: 0;
+            animation: fadeUp 0.8s 2.2s forwards;
+        }
+        .hero-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--fg-dim);
+            letter-spacing: 2px;
+            z-index: 2;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-8px); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sections */
+        section {
+            position: relative;
+            z-index: 2;
+            background: var(--bg);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+        .section-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-header::before {
+            content: '//';
+            color: var(--fg-dim);
+        }
+        .section-title {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 700;
+            margin-bottom: 48px;
+            line-height: 1.1;
+        }
+
+        /* About */
+        #about {
+            padding: 160px 0;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: start;
+        }
+        .about-text {
+            font-size: 18px;
+            line-height: 1.7;
+            color: var(--fg-dim);
+        }
+        .about-text strong {
+            color: var(--fg);
+        }
+        .terminal {
+            background: var(--bg-sec);
+            border: 1px solid #1a1a2e;
+            border-radius: 8px;
+            padding: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .terminal-header {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.r { background: var(--danger); }
+        .dot.y { background: var(--warn); }
+        .dot.g { background: var(--accent); }
+        .terminal-line {
+            color: var(--fg-dim);
+        }
+        .terminal-line .cmd { color: var(--accent); }
+        .terminal-line .arg { color: var(--warn); }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: var(--accent);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Skills */
+        #skills {
+            padding: 120px 0;
+            background: var(--bg-sec);
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+        .skill-card {
+            background: var(--bg);
+            border: 1px solid #1a1a2e;
+            border-radius: 12px;
+            padding: 32px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+        .skill-card:hover {
+            border-color: var(--accent-dim);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 240, 200, 0.05);
+        }
+        .skill-card:hover::before {
+            transform: scaleX(1);
+        }
+        .skill-cat {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+        .skill-list {
+            list-style: none;
+            font-size: 15px;
+            line-height: 2;
+            color: var(--fg-dim);
+        }
+        .skill-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .skill-list li::before {
+            content: '>';
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+        }
+
+        /* Projects */
+        #projects {
+            padding: 160px 0;
+        }
+        .projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+        .project-item {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 48px;
+            align-items: center;
+            padding: 48px;
+            border: 1px solid #1a1a2e;
+            border-radius: 16px;
+            background: var(--bg-sec);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .project-item::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        .project-item:hover {
+            border-color: var(--accent-dim);
+            transform: translateX(8px);
+        }
+        .project-item:hover::after {
+            opacity: 1;
+        }
+        .project-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .project-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .project-desc {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--fg-dim);
+            margin-bottom: 20px;
+        }
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 4px 12px;
+            border: 1px solid #2a2a3e;
+            border-radius: 4px;
+            color: var(--fg-dim);
+        }
+        .project-visual {
+            height: 220px;
+            background: linear-gradient(135deg, #0a0a15 0%, #12121f 100%);
+            border-radius: 12px;
+            border: 1px solid #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .project-visual::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(90deg, transparent 49%, #1a1a2e 49%, #1a1a2e 51%, transparent 51%),
+                linear-gradient(0deg, transparent 49%, #1a1a2e 49%, #1a1a2e 51%, transparent 51%);
+            background-size: 40px 40px;
+            opacity: 0.3;
+        }
+        .project-icon {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 48px;
+            color: var(--accent);
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        /* Additional Projects */
+        .mini-projects {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+        .mini-card {
+            padding: 28px;
+            border: 1px solid #1a1a2e;
+            border-radius: 12px;
+            background: var(--bg-sec);
+            transition: all 0.3s;
+        }
+        .mini-card:hover {
+            border-color: var(--accent-dim);
+        }
+        .mini-card h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .mini-card p {
+            font-size: 13px;
+            color: var(--fg-dim);
+            line-height: 1.6;
+        }
+
+        /* Education */
+        #education {
+            padding: 120px 0;
+            background: var(--bg-sec);
+        }
+        .edu-card {
+            display: flex;
+            gap: 32px;
+            padding: 40px;
+            border: 1px solid #1a1a2e;
+            border-radius: 16px;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+        }
+        .edu-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--accent);
+        }
+        .edu-year {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        .edu-content h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        .edu-content .loc {
+            font-size: 14px;
+            color: var(--fg-dim);
+            margin-bottom: 12px;
+        }
+        .edu-content p {
+            font-size: 15px;
+            color: var(--fg-dim);
+            line-height: 1.7;
+        }
+
+        /* Contact */
+        #contact {
+            padding: 160px 0 80px;
+            text-align: center;
+        }
+        .contact-cta {
+            font-size: clamp(32px, 5vw, 64px);
+            font-weight: 700;
+            margin-bottom: 32px;
+            line-height: 1.1;
+        }
+        .contact-cta a {
+            color: var(--accent);
+            text-decoration: none;
+            position: relative;
+        }
+        .contact-cta a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s;
+        }
+        .contact-cta a:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .contact-info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--fg-dim);
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-top: 48px;
+        }
+        .contact-info a {
+            color: var(--fg-dim);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .contact-info a:hover {
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 48px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--fg-dim);
+            border-top: 1px solid #1a1a2e;
+        }
+
+        /* Easter egg */
+        .konami {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--fg-dim);
+            opacity: 0.3;
+            z-index: 50;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .about-grid,
+            .project-item {
+                grid-template-columns: 1fr;
+            }
+            .mini-projects {
+                grid-template-columns: 1fr;
+            }
+            nav {
+                padding: 20px 24px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .container {
+                padding: 0 24px;
+            }
+            .project-item:hover {
+                transform: none;
+            }
+        }
+
+        /* Reveal animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-text">INITIALIZING SYSTEM...</div>
+        <div class="loader-bar"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">OTMANE.BOUCHOU</a>
+        <ul class="nav-links">
+            <li><a href="#about">ABOUT</a></li>
+            <li><a href="#skills">SKILLS</a></li>
+            <li><a href="#projects">PROJECTS</a></li>
+            <li><a href="#education">EDUCATION</a></li>
+            <li><a href="#contact">CONTACT</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero with Asteroid Game -->
+    <section id="hero">
+        <canvas id="gameCanvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-label">SYSTEMS ENGINEER // 42 NETWORK</div>
+            <h1 class="glitch-title" data-text="OTMANE BOUCHOU">OTMANE BOUCHOU</h1>
+            <div class="hero-sub">C/C++ · Linux Internals · Network Protocols · Infrastructure</div>
+        </div>
+        <div class="hero-hint">SCROLL TO EXPLORE ↓</div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+        <div class="container">
+            <div class="section-header">ABOUT</div>
+            <h2 class="section-title reveal">Close to the metal.<br>Built to ship.</h2>
+            <div class="about-grid reveal">
+                <div class="about-text">
+                    <p>
+                        Software engineering student at <strong>1337/42 Network</strong> with a strong mathematical foundation. I specialize in <strong>C/C++ systems programming</strong>, Linux internals, and network protocol implementation.
+                    </p>
+                    <p style="margin-top: 20px;">
+                        Comfortable working from <strong>process scheduling and memory management</strong> to <strong>socket-level I/O</strong> — and equally capable of architecting containerized, multi-service infrastructure. Drawn to problems where mathematical rigor, correctness, and performance all matter.
+                    </p>
+                </div>
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="dot r"></div>
+                        <div class="dot y"></div>
+                        <div class="dot g"></div>
+                    </div>
+                    <div class="terminal-line"><span class="cmd">$</span> whoami</div>
+                    <div class="terminal-line">otmane_bouchou</div>
+                    <div class="terminal-line" style="margin-top: 8px;"><span class="cmd">$</span> uname -a</div>
+                    <div class="terminal-line">Linux dev 6.5.0 #1 SMP x86_64 GNU/Linux</div>
+                    <div class="terminal-line" style="margin-top: 8px;"><span class="cmd">$</span> ps aux | grep skills</div>
+                    <div class="terminal-line">c++ systems networking docker kubernetes</div>
+                    <div class="terminal-line" style="margin-top: 8px;"><span class="cmd">$</span> <span class="arg">_</span><span class="cursor"></span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills">
+        <div class="container">
+            <div class="section-header">TECHNICAL STACK</div>
+            <h2 class="section-title reveal">Tools of the trade</h2>
+            <div class="skills-grid reveal">
+                <div class="skill-card">
+                    <div class="skill-cat">LANGUAGES</div>
+                    <ul class="skill-list">
+                        <li>C</li>
+                        <li>C++ (98/11)</li>
+                        <li>Bash</li>
+                        <li>SQL</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-cat">SYSTEMS & OS</div>
+                    <ul class="skill-list">
+                        <li>Linux (Debian/Ubuntu)</li>
+                        <li>POSIX APIs</li>
+                        <li>Processes & Threads (pthreads)</li>
+                        <li>IPC & Memory Management</li>
+                        <li>Syscalls</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-cat">NETWORKING</div>
+                    <ul class="skill-list">
+                        <li>TCP/IP</li>
+                        <li>HTTP/1.1</li>
+                        <li>BSD Sockets</li>
+                        <li>Non-blocking I/O (poll/select/epoll)</li>
+                        <li>IRC Protocol</li>
+                        <li>Subnetting & Routing</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-cat">INFRASTRUCTURE</div>
+                    <ul class="skill-list">
+                        <li>Docker & Docker Compose</li>
+                        <li>Kubernetes (K3s)</li>
+                        <li>Nginx</li>
+                        <li>CI/CD Basics</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-cat">TOOLS & PRACTICES</div>
+                    <ul class="skill-list">
+                        <li>Git</li>
+                        <li>Makefile</li>
+                        <li>GDB & Valgrind</li>
+                        <li>Unit Testing</li>
+                        <li>Code Review</li>
+                        <li>Agile / Peer-based Workflow</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects">
+        <div class="container">
+            <div class="section-header">FEATURED PROJECTS</div>
+            <h2 class="section-title reveal">Shipped with rigor</h2>
+            
+            <div class="projects-list">
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — FULL-STACK</div>
+                        <h3 class="project-title">ft_transcendence</h3>
+                        <p class="project-desc">
+                            Real-time multiplayer Pong platform with WebSocket-based game-state synchronization. Implemented user authentication, session management, and a matchmaking/tournament system supporting multiple concurrent live matches. Full-stack service containerized with Docker.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">WebSockets</span>
+                            <span class="tag">Docker</span>
+                            <span class="tag">Real-time</span>
+                            <span class="tag">Full-stack</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">◉</div>
+                    </div>
+                </div>
+
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — SYSTEMS</div>
+                        <h3 class="project-title">webserv</h3>
+                        <p class="project-desc">
+                            HTTP/1.1 server built from raw sockets, handling GET/POST/DELETE, persistent connections, and chunked transfer encoding. Nginx-style configuration parser with virtual servers, routing rules, and custom error pages. CGI execution via fork/exec/pipes and multipart file uploads.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">C++</span>
+                            <span class="tag">HTTP/1.1</span>
+                            <span class="tag">CGI</span>
+                            <span class="tag">Sockets</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">🖧</div>
+                    </div>
+                </div>
+
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — NETWORKING</div>
+                        <h3 class="project-title">ft_irc</h3>
+                        <p class="project-desc">
+                            RFC-compliant IRC server handling many simultaneous TCP clients in a single-threaded event loop. Non-blocking I/O with poll()-based multiplexing. Core commands: NICK, JOIN, PRIVMSG, KICK, MODE — plus channel operator logic.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">IRC</span>
+                            <span class="tag">TCP</span>
+                            <span class="tag">poll()</span>
+                            <span class="tag">RFC</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">#</div>
+                    </div>
+                </div>
+
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — INFRASTRUCTURE</div>
+                        <h3 class="project-title">Inception</h3>
+                        <p class="project-desc">
+                            Multi-container stack (Nginx, WordPress, MariaDB) with custom Dockerfiles built from base Linux images, orchestrated via Docker Compose. Deployed a lightweight multi-node Kubernetes cluster (K3s) with manifests and service-to-service networking.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">Docker</span>
+                            <span class="tag">K3s</span>
+                            <span class="tag">Kubernetes</span>
+                            <span class="tag">Nginx</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">◈</div>
+                    </div>
+                </div>
+
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — SYSTEMS</div>
+                        <h3 class="project-title">Minishell</h3>
+                        <p class="project-desc">
+                            POSIX-style shell supporting pipelines, I/O redirection (&lt;, &gt;, &raquo;, &laquo;), and environment variable expansion. Custom lexer/parser for command tokenization. Process control via fork, execve, and signal handling.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">C</span>
+                            <span class="tag">POSIX</span>
+                            <span class="tag">Shell</span>
+                            <span class="tag">Parsing</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">$</div>
+                    </div>
+                </div>
+
+                <div class="project-item reveal">
+                    <div>
+                        <div class="project-meta">42 SCHOOL — GRAPHICS</div>
+                        <h3 class="project-title">MiniRT</h3>
+                        <p class="project-desc">
+                            Ray tracing engine implementing sphere/plane/cylinder intersections with ambient, diffuse, and specular lighting. Parsed custom scene-description files to render 3D scenes with camera transforms, shadows, and reflections.
+                        </p>
+                        <div class="project-tags">
+                            <span class="tag">Ray Tracing</span>
+                            <span class="tag">3D Math</span>
+                            <span class="tag">C</span>
+                            <span class="tag">Graphics</span>
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="project-icon">◎</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mini-projects reveal">
+                <div class="mini-card">
+                    <h4>Philosophers</h4>
+                    <p>Dining Philosophers problem solved with POSIX threads and mutexes — deadlock and race condition prevention.</p>
+                </div>
+                <div class="mini-card">
+                    <h4>push_swap</h4>
+                    <p>Stack-based sorting algorithm under constrained instruction set, optimized for minimal operation count.</p>
+                </div>
+                <div class="mini-card">
+                    <h4>NetPractice</h4>
+                    <p>TCP/IP configuration exercises: subnetting, static routing, and interface addressing across topologies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education">
+        <div class="container">
+            <div class="section-header">EDUCATION</div>
+            <h2 class="section-title reveal">Where it started</h2>
+            <div class="edu-card reveal">
+                <div class="edu-year">1337 / 42 NETWORK</div>
+                <div class="edu-content">
+                    <h3>Software Engineering</h3>
+                    <div class="loc">Benguerir, Morocco</div>
+                    <p>Peer-to-Peer, Project-Based Curriculum. Core focus: systems programming, networking, backend engineering, and distributed systems. Strong mathematical foundation prior to transitioning into systems and software engineering.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <div class="section-header">CONTACT</div>
+            <h2 class="section-title reveal">Let's build something<br>that lasts.</h2>
+            <div class="contact-cta reveal">
+                <a href="mailto:otm0633761399@gmail.com">Say hey →</a>
+            </div>
+            <div class="contact-info reveal">
+                <a href="mailto:otm0633761399@gmail.com">otm0633761399@gmail.com</a>
+                <span>·</span>
+                <span>+212 657 191 907</span>
+                <span>·</span>
+                <span>Benguerir, Morocco</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>© 2026 Otmane Bouchou — Built close to the metal.</div>
+    </footer>
+
+    <div class="konami">↑↑↓↓←→←→BA</div>
+
+    <script>
+        // ===== LOADER =====
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('done');
+            }, 1800);
+        });
+
+        // ===== ASTEROID GAME =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Game state
+        const ship = {
+            x: W / 2,
+            y: H / 2,
+            angle: -Math.PI / 2,
+            vx: 0,
+            vy: 0,
+            radius: 12,
+            thrust: false,
+            rotatingLeft: false,
+            rotatingRight: false
+        };
+
+        const bullets = [];
+        const asteroids = [];
+        const particles = [];
+        const stars = [];
+        let score = 0;
+
+        // Create stars
+        for (let i = 0; i < 150; i++) {
+            stars.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                size: Math.random() * 1.5,
+                speed: Math.random() * 0.3 + 0.1
+            });
+        }
+
+        // Spawn asteroids
+        function spawnAsteroid() {
+            const side = Math.floor(Math.random() * 4);
+            let x, y;
+            if (side === 0) { x = Math.random() * W; y = -30; }
+            else if (side === 1) { x = W + 30; y = Math.random() * H; }
+            else if (side === 2) { x = Math.random() * W; y = H + 30; }
+            else { x = -30; y = Math.random() * H; }
+
+            const angle = Math.atan2(ship.y - y, ship.x - x) + (Math.random() - 0.5) * 0.5;
+            const speed = Math.random() * 1.5 + 0.5;
+
+            asteroids.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius: Math.random() * 20 + 15,
+                vertices: [],
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.03
+            });
+
+            // Generate jagged shape
+            const a = asteroids[asteroids.length - 1];
+            const verts = 8 + Math.floor(Math.random() * 6);
+            for (let i = 0; i < verts; i++) {
+                const ang = (i / verts) * Math.PI * 2;
+                const r = a.radius * (0.7 + Math.random() * 0.4);
+                a.vertices.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r });
+            }
+        }
+
+        for (let i = 0; i < 6; i++) spawnAsteroid();
+
+        // Input
+        const keys = {};
+        window.addEventListener('keydown', e => {
+            keys[e.key] = true;
+            if (e.key === ' ' || e.key === 'ArrowUp') e.preventDefault();
+        });
+        window.addEventListener('keyup', e => keys[e.key] = false);
+
+        // Mouse aim for ship
+        let mouseX = W / 2, mouseY = H / 2;
+        window.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+        window.addEventListener('mousedown', () => {
+            // Shoot
+            const angle = Math.atan2(mouseY - ship.y, mouseX - ship.x);
+            bullets.push({
+                x: ship.x + Math.cos(angle) * 20,
+                y: ship.y + Math.sin(angle) * 20,
+                vx: Math.cos(angle) * 8,
+                vy: Math.sin(angle) * 8,
+                life: 60
+            });
+            // Recoil particles
+            for (let i = 0; i < 5; i++) {
+                particles.push({
+                    x: ship.x + Math.cos(angle) * 20,
+                    y: ship.y + Math.sin(angle) * 20,
+                    vx: -Math.cos(angle) * (Math.random() * 3 + 1) + (Math.random() - 0.5),
+                    vy: -Math.sin(angle) * (Math.random() * 3 + 1) + (Math.random() - 0.5),
+                    life: 20,
+                    color: '#00f0c8'
+                });
+            }
+        });
+
+        function update() {
+            // Ship follows mouse slowly
+            const dx = mouseX - ship.x;
+            const dy = mouseY - ship.y;
+            ship.x += dx * 0.03;
+            ship.y += dy * 0.03;
+            ship.angle = Math.atan2(dy, dx);
+
+            // Keyboard movement override
+            if (keys['ArrowLeft'] || keys['a']) ship.x -= 4;
+            if (keys['ArrowRight'] || keys['d']) ship.x += 4;
+            if (keys['ArrowUp'] || keys['w']) ship.y -= 4;
+            if (keys['ArrowDown'] || keys['s']) ship.y += 4;
+
+            // Keep in bounds
+            ship.x = Math.max(20, Math.min(W - 20, ship.x));
+            ship.y = Math.max(20, Math.min(H - 20, ship.y));
+
+            // Update bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                b.life--;
+                if (b.life <= 0 || b.x < 0 || b.x > W || b.y < 0 || b.y > H) {
+                    bullets.splice(i, 1);
+                }
+            }
+
+            // Update asteroids
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const a = asteroids[i];
+                a.x += a.vx;
+                a.y += a.vy;
+                a.rot += a.rotSpeed;
+
+                // Wrap around
+                if (a.x < -50) a.x = W + 50;
+                if (a.x > W + 50) a.x = -50;
+                if (a.y < -50) a.y = H + 50;
+                if (a.y > H + 50) a.y = -50;
+
+                // Collision with bullets
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    const b = bullets[j];
+                    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (dist < a.radius + 5) {
+                        // Explosion
+                        for (let k = 0; k < 15; k++) {
+                            particles.push({
+                                x: a.x,
+                                y: a.y,
+                                vx: (Math.random() - 0.5) * 6,
+                                vy: (Math.random() - 0.5) * 6,
+                                life: 30 + Math.random() * 20,
+                                color: Math.random() > 0.5 ? '#00f0c8' : '#ff3860'
+                            });
+                        }
+                        asteroids.splice(i, 1);
+                        bullets.splice(j, 1);
+                        score++;
+                        spawnAsteroid();
+                        if (asteroids.length < 8) spawnAsteroid();
+                        break;
+                    }
+                }
+            }
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // Update stars
+            for (const s of stars) {
+                s.y += s.speed;
+                if (s.y > H) s.y = 0;
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.25)';
+            ctx.fillRect(0, 0, W, H);
+
+            // Stars
+            ctx.fillStyle = '#ffffff';
+            for (const s of stars) {
+                ctx.globalAlpha = Math.random() * 0.5 + 0.3;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Grid lines (subtle)
+            ctx.strokeStyle = 'rgba(0, 240, 200, 0.03)';
+            ctx.lineWidth = 1;
+            const gridSize = 60;
+            const offset = (Date.now() / 50) % gridSize;
+            for (let x = 0; x < W; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+            }
+            for (let y = offset; y < H; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+
+            // Ship
+            ctx.save();
+            ctx.translate(ship.x, ship.y);
+            ctx.rotate(ship.angle);
+            
+            // Ship glow
+            ctx.shadowColor = '#00f0c8';
+            ctx.shadowBlur = 20;
+            
+            ctx.strokeStyle = '#00f0c8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(-10, -8);
+            ctx.lineTo(-6, 0);
+            ctx.lineTo(-10, 8);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Engine flame
+            if (Math.random() > 0.3) {
+                ctx.fillStyle = '#00f0c8';
+                ctx.beginPath();
+                ctx.moveTo(-8, 0);
+                ctx.lineTo(-18, -4);
+                ctx.lineTo(-18, 4);
+                ctx.closePath();
+                ctx.fill();
+            }
+            
+            ctx.restore();
+            ctx.shadowBlur = 0;
+
+            // Bullets
+            ctx.fillStyle = '#00f0c8';
+            ctx.shadowColor = '#00f0c8';
+            ctx.shadowBlur = 10;
+            for (const b of bullets) {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+            // Asteroids
+            for (const a of asteroids) {
+                ctx.save();
+                ctx.translate(a.x, a.y);
+                ctx.rotate(a.rot);
+                ctx.strokeStyle = 'rgba(255, 56, 96, 0.8)';
+                ctx.lineWidth = 1.5;
+                ctx.shadowColor = '#ff3860';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                for (let i = 0; i < a.vertices.length; i++) {
+                    const v = a.vertices[i];
+                    if (i === 0) ctx.moveTo(v.x, v.y);
+                    else ctx.lineTo(v.x, v.y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+            ctx.shadowBlur = 0;
+
+            // Particles
+            for (const p of particles) {
+                ctx.globalAlpha = p.life / 30;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Score
+            ctx.fillStyle = 'rgba(0, 240, 200, 0.3)';
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillText(`SCORE: ${score}`, 20, H - 20);
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        // ===== SCROLL REVEAL =====
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => observer.observe(el));
+
+        // ===== KONAMI CODE EASTER EGG =====
+        const konami = [];
+        const code = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+        window.addEventListener('keydown', e => {
+            konami.push(e.key);
+            if (konami.length > 10) konami.shift();
+            if (konami.join(',') === code.join(',')) {
+                document.body.style.filter = 'hue-rotate(180deg)';
+                setTimeout(() => document.body.style.filter = '', 3000);
+            }
+        });
+
+        // ===== SMOOTH SCROLL FOR NAV =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
